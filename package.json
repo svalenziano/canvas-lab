@@ -1,0 +1,15 @@
+{
+  "name": "canvas-lab",
+  "version": "0.0.1",
+  "description": "A playground for the HTML Canvas",
+  "license": "MIT",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
