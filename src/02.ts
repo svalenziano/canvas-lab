@@ -1,18 +1,28 @@
 let canvas: HTMLCanvasElement;
-let ctx: CanvasRenderingContext2D;
 
 class UI {
   protected $methods: string[];
+  protected ctx: CanvasRenderingContext2D;
+  protected $canvas: HTMLCanvasElement;
 
   constructor(
-    protected $container: HTMLDivElement,
-    protected ctx: CanvasRenderingContext2D,
+    protected $buttonContainer: HTMLDivElement,
   ) {
+    const canvas = document.querySelector("canvas") as HTMLCanvasElement;
+    const c = canvas?.getContext("2d");
+
+    if (!canvas || !c) throw new Error("Canvas not found")
+
+    canvas.width = 300;
+    canvas.height = 600;
+
+    this.$canvas = canvas;
+    this.ctx = c;
     this.$methods = [];
-    this.addMethods();
+    this.addButtons();
   }
 
-  addMethods(...methods: string[]) {
+  addButtons(...methods: string[]) {
     /*
     - create list item with method.name
     - add listener that calls the method when clicked
@@ -29,7 +39,7 @@ class UI {
           this.invokeMethod((ev.currentTarget as any).textContent as string);
         }
       });
-      this.$container.append($button);
+      this.$buttonContainer.append($button);
     }
   }
 
@@ -54,7 +64,7 @@ class UI {
   }
 
   drawClear() {
-    // this.ctx.clearRect(0, 0, this.)
+    this.ctx.clearRect(0, 0, this.$canvas.width, this.$canvas.height)
   }
 
   drawTriangle() {
@@ -99,7 +109,7 @@ class UI {
     this.ctx.lineWidth = 1;
 
     const arcs: Array<ArcArgs> = [
-      [canvas.width / 2, 300, 50, radians(0), radians(180)]
+      [this.$canvas.width / 2, 300, 50, radians(0), radians(180)]
     ]
 
     for (let arc of arcs) {
@@ -111,17 +121,6 @@ class UI {
 
 }
 
-
-
-function init(): CanvasRenderingContext2D {
-  canvas = document.querySelector("canvas") as HTMLCanvasElement;
-  const ctx = canvas?.getContext("2d");
-  if (!ctx || !canvas) throw new Error("Canvas not found!")
-
-  canvas.width = 300;
-  canvas.height = 600;
-  return ctx;
-}
 
 function radians(degrees:number): number {
   return (Math.PI / 180) * degrees;
@@ -135,10 +134,9 @@ function radians(degrees:number): number {
 // MAIN
 ///////////////////////////////////////////////////////////
 document.addEventListener("DOMContentLoaded", () => {
-  ctx = init();
   // draw();
   const container = document.querySelector("div#buttons") as HTMLDivElement;
-  const ui = new UI(container, ctx);
+  const ui = new UI(container);
   // ui.addMethods(drawRects, drawSmiley);
   // ui.getMethodNames();
 });
