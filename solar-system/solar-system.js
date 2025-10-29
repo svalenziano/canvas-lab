@@ -22,6 +22,7 @@ function init() {
   window.requestAnimationFrame(draw);
 }
 
+// Draws an individual frame, recursively
 function draw() {
   
   // New shapes are drawn behind the existing canvas content.
@@ -49,14 +50,7 @@ function draw() {
   ctx.drawImage(earth, earth.width / 2 * -1, earth.height / 2 * -1);
 
   // Moon
-  ctx.save();
-  ctx.rotate(
-    MOON.radiansPerSecond * time.getSeconds() +
-      MOON.radiansPerMillisecond * time.getMilliseconds(),
-  );
-  ctx.translate(0, 28.5);  // Moon's orbit around earth
-  ctx.drawImage(moon, moon.width / 2 * -1, moon.height / 2 * -1);
-  ctx.restore();
+  drawMoon(time);
 
   ctx.restore();
 
@@ -67,6 +61,18 @@ function draw() {
   ctx.drawImage(sun, 0, 0, 300, 300);
 
   window.requestAnimationFrame(draw);  // recursive call ("keep on drawing!")
+}
+
+// Extracted this function just to make sure it would work
+function drawMoon(time) {
+  ctx.save();
+  ctx.rotate(
+    MOON.radiansPerSecond * time.getSeconds() +
+      MOON.radiansPerMillisecond * time.getMilliseconds(),
+  );
+  ctx.translate(0, 28.5);  // Moon's orbit around earth
+  ctx.drawImage(moon, moon.width / 2 * -1, moon.height / 2 * -1);
+  ctx.restore();
 }
 
 init();
