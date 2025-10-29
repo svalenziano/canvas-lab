@@ -4,12 +4,17 @@ const earth = new Image();
 const $canvas = document.getElementById("canvas");
 const ctx = $canvas.getContext("2d");
 
-const EARTH = {
-  revolutionsPerMinute: 1,
-  radiansPerSecond: (2 * Math.PI) / (60 / this.revolutionsPerMinute),
-  radiansPerMillisecond: (2 * Math.PI) / (60 / this.revolutionsPerMinute) / 1000,
-}
+const EARTH = {}
+EARTH.revolutionsPerMinute = 1;  // modify if you want a faster orbit
+EARTH.radiansPerSecond = (2 * Math.PI) / (60 / EARTH.revolutionsPerMinute);
+EARTH.radiansPerMillisecond = EARTH.radiansPerSecond / 1000;
 
+const MOON = {}
+MOON.revolutionsPerMinute = 10;  // modify if you want a faster orbit
+MOON.radiansPerSecond = (2 * Math.PI) / (60 / MOON.revolutionsPerMinute);
+MOON.radiansPerMillisecond = MOON.radiansPerSecond / 1000;
+
+// Performs setup and draws initial frame
 function init() {
   sun.src = "canvas_sun.png";
   moon.src = "canvas_moon.png";
@@ -18,6 +23,7 @@ function init() {
 }
 
 function draw() {
+  
   // New shapes are drawn behind the existing canvas content.
   ctx.globalCompositeOperation = "destination-over";  
 
@@ -34,22 +40,22 @@ function draw() {
   // Earth makes one revolution every 60 seconds
   // Note that 60000 is 60 * 1000 (1000 miliseconds in one second)
   ctx.rotate(
-    ((2 * Math.PI) / 60) * time.getSeconds() +
-      ((2 * Math.PI) / 60000) * time.getMilliseconds(),
+    EARTH.radiansPerSecond * time.getSeconds() +
+      EARTH.radiansPerMillisecond * time.getMilliseconds(),
   );
   
   ctx.translate(105, 0);
   ctx.fillRect(0, -12, 40, 24); // Earth's Shadow
-  ctx.drawImage(earth, -12, -12);
+  ctx.drawImage(earth, earth.width / 2 * -1, earth.height / 2 * -1);
 
   // Moon
   ctx.save();
   ctx.rotate(
-    ((2 * Math.PI) / 6) * time.getSeconds() +
-      ((2 * Math.PI) / 6000) * time.getMilliseconds(),
+    MOON.radiansPerSecond * time.getSeconds() +
+      MOON.radiansPerMillisecond * time.getMilliseconds(),
   );
   ctx.translate(0, 28.5);  // Moon's orbit around earth
-  ctx.drawImage(moon, -3.5, -3.5);
+  ctx.drawImage(moon, moon.width / 2 * -1, moon.height / 2 * -1);
   ctx.restore();
 
   ctx.restore();
@@ -60,7 +66,7 @@ function draw() {
 
   ctx.drawImage(sun, 0, 0, 300, 300);
 
-  window.requestAnimationFrame(draw);
+  window.requestAnimationFrame(draw);  // recursive call ("keep on drawing!")
 }
 
 init();
