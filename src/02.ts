@@ -2,27 +2,28 @@ let canvas: HTMLCanvasElement;
 let ctx: CanvasRenderingContext2D;
 
 class UI {
-  protected $methods: {[key: string]: Function};
+  protected $methods: string[];
 
   constructor(
     protected $container: HTMLDivElement,
     protected ctx: CanvasRenderingContext2D,
   ) {
-    this.$methods = {};
+    this.$methods = [];
+    this.addMethods();
   }
 
-  addMethods(...methods: Function[]) {
+  addMethods(...methods: string[]) {
     /*
     - create list item with method.name
     - add listener that calls the method when clicked
     - Add list item to container
     */
-    for (let method of methods) {
-      this.$methods[method.name] = method;
+    for (let methodName of this.getDrawMethods()) {
+      this.$methods.push(methodName);
       
       const $button = document.createElement("BUTTON");
 
-      $button.textContent = method.name;
+      $button.textContent = methodName;
       $button.addEventListener("click", (ev) => {
         if (ev.currentTarget) {
           this.invokeMethod((ev.currentTarget as any).textContent as string);
@@ -32,13 +33,28 @@ class UI {
     }
   }
 
-  invokeMethod(methodName:string) {
-    this.$methods[methodName]();
+  // invokeMethod(methodName:string) {
+  //   if (methodName in this && typeof this[methodName] === "function") {
+  //     const method = (this[methodName] as Function);
+  //     this[methodName]();
+  //   }
+  // }
+  invokeMethod(methodName: string) {
+    if (methodName in this) {
+      const method = (this as any)[methodName];
+      if (typeof method === "function") {
+        method.call(this);
+      }
+    }
   }
 
   getDrawMethods() {
     const allMethods = Object.getOwnPropertyNames(this.constructor.prototype);
     return allMethods.filter((name: string) => name.startsWith("draw"));
+  }
+
+  drawClear() {
+    // this.ctx.clearRect(0, 0, this.)
   }
 
   drawTriangle() {
@@ -48,6 +64,49 @@ class UI {
     this.ctx.lineTo(100, 375);
     this.ctx.lineTo(100, 325);
     this.ctx.fill();
+  }
+
+  drawSmiley() {
+    // draw smiley face
+    this.ctx.lineWidth = 4;
+    this.ctx.strokeStyle = "red";
+    this.ctx.beginPath();
+    this.ctx.arc(75, 75, 50, 0, Math.PI * 2, true); // Outer circle
+    this.ctx.moveTo(110, 75);
+    this.ctx.arc(75, 75, 35, 0, Math.PI, false); // Mouth (clockwise)
+    this.ctx.moveTo(65, 65);
+    this.ctx.arc(60, 65, 5, 0, Math.PI * 2, true); // Left eye
+    this.ctx.moveTo(95, 65);
+    this.ctx.arc(90, 65, 5, 0, Math.PI * 2, true); // Right eye
+    this.ctx.stroke();
+  }
+
+  drawRects() {
+    this.ctx.fillRect(25, 25, 100, 100);
+    this.ctx.clearRect(45, 45, 60, 60);
+    this.ctx.strokeRect(50, 50, 50, 50);
+
+    this.ctx.fillRect(25, 150, 100, 100);
+    this.ctx.clearRect(65, 145, 60, 60);
+    this.ctx.strokeRect(75, 150, 50, 50);
+  }
+
+  drawArcs() {
+        // Let's draw some arcs
+    type ArcArgs = [number, number, number, number, number];
+
+    this.ctx.strokeStyle = "black";
+    this.ctx.lineWidth = 1;
+
+    const arcs: Array<ArcArgs> = [
+      [canvas.width / 2, 300, 50, radians(0), radians(180)]
+    ]
+
+    for (let arc of arcs) {
+      this.ctx.beginPath();
+      this.ctx.arc(...arc);
+      this.ctx.stroke();
+    }
   }
 
 }
@@ -70,50 +129,7 @@ function radians(degrees:number): number {
 
 
 
-function drawSmiley() {
-  // draw smiley face
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = "red";
-  ctx.beginPath();
-  ctx.arc(75, 75, 50, 0, Math.PI * 2, true); // Outer circle
-  ctx.moveTo(110, 75);
-  ctx.arc(75, 75, 35, 0, Math.PI, false); // Mouth (clockwise)
-  ctx.moveTo(65, 65);
-  ctx.arc(60, 65, 5, 0, Math.PI * 2, true); // Left eye
-  ctx.moveTo(95, 65);
-  ctx.arc(90, 65, 5, 0, Math.PI * 2, true); // Right eye
-  ctx.stroke();
-}
 
-function drawRects() {
-  ctx.fillRect(25, 25, 100, 100);
-  ctx.clearRect(45, 45, 60, 60);
-  ctx.strokeRect(50, 50, 50, 50);
-
-  ctx.fillRect(25, 150, 100, 100);
-  ctx.clearRect(65, 145, 60, 60);
-  ctx.strokeRect(75, 150, 50, 50);
-
-
-
-
-
-  // Let's draw some arcs
-  type ArcArgs = [number, number, number, number, number];
-
-  ctx.strokeStyle = "black";
-  ctx.lineWidth = 1;
-
-  const arcs: Array<ArcArgs> = [
-    [canvas.width / 2, 300, 50, radians(0), radians(180)]
-  ]
-
-  for (let arc of arcs) {
-    ctx.beginPath();
-    ctx.arc(...arc);
-    ctx.stroke();
-  }
-}
 
 
 // MAIN
@@ -123,8 +139,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // draw();
   const container = document.querySelector("div#buttons") as HTMLDivElement;
   const ui = new UI(container, ctx);
-  ui.addMethods(drawRects, drawSmiley);
-  ui.getMethodNames();
+  // ui.addMethods(drawRects, drawSmiley);
+  // ui.getMethodNames();
 });
 
 document.addEventListener("keydown", (ev) => {
