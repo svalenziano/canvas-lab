@@ -1,4 +1,9 @@
 
+type Origin = {
+  x: number;
+  y: number;
+}
+
 class UIv3 {
   protected $methods: string[];
   protected ctx: CanvasRenderingContext2D;
@@ -20,6 +25,9 @@ class UIv3 {
     this.$methods = [];
     this.addButtons();
     this.enableResize();
+
+    // demos
+    this.drawOrbs();
   }
 
   enableResize() {
@@ -79,7 +87,8 @@ class UIv3 {
 
   drawStack() {
     this.ctx.save();
-    this.ctx.translate(25, 300);
+    let origin = this.randomOrigin();
+    this.ctx.translate(origin.x, origin.y);
     this.ctx.fillRect(0, 0, 150, 150); // Draw a Black rectangle with default settings
     this.ctx.save(); // Save the original default state
 
@@ -99,6 +108,33 @@ class UIv3 {
     this.ctx.restore(); 
   }
 
+  randomOrigin(): Origin {
+    return {
+      x: Math.random() * this.$canvas.width,
+      y: Math.random() * this.$canvas.height,
+    }
+  }
+
+  drawOrbs() {
+    this.ctx.save();
+    const origin = this.randomOrigin();
+    const count = 40;
+    this.ctx.translate(origin.x, origin.y)
+    // this.circleHelper(100, 5, 5)
+    // this.ctx.fill();
+    for (let i=0; i < count; i++) {
+      this.circleHelper(100, 0, 3);
+      this.ctx.fill();
+      this.ctx.rotate(radians(360 / count));
+    }
+    this.ctx.restore();
+  }
+
+  circleHelper(x: number, y: number, radius: number) {
+    this.ctx.beginPath();
+    this.ctx.arc(x, y, radius, 0, Math.PI * 2);
+  }
+
   drawColors(rotate=0) {
     this.ctx.save();
     const origin = {x: 0, y: 0};
@@ -109,12 +145,12 @@ class UIv3 {
     const rHeight = height / rows;
     const cWidth = width / cols;
 
-    for (let i=1; i <= rows; i++) {
-      for (let j=1; j <= cols; j++) {
+    for (let j=1; j <= cols; j++) {
+      for (let i=1; i <= rows; i++) {
         const red = Math.floor(256 / rows * i);
         const green = Math.floor(256 / cols * j);
         this.ctx.fillStyle = `rgb(${red} ${green} 0)`
-        this.ctx.rotate(rotate)
+        this.ctx.rotate(Math.PI * 2 / rotate)
         this.ctx.fillRect(origin.x + cWidth * j, origin.y + rHeight * i, cWidth, rHeight);
       }
     }
@@ -122,6 +158,7 @@ class UIv3 {
   }
 
   drawRotateColors(rotate=5) {
+    // Not working properly
     this.drawColors(10);
   }
 
