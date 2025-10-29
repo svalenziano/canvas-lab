@@ -20,6 +20,17 @@ class UI {
     this.ctx = c;
     this.$methods = [];
     this.addButtons();
+    this.enableResize();
+  }
+
+  enableResize() {
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "w") {
+        this.$canvas.height += 100;
+      } else if (ev.key === "s") {
+        this.$canvas.height -= 100;
+      }
+    });
   }
 
   addButtons(...methods: string[]) {
@@ -139,12 +150,4 @@ document.addEventListener("DOMContentLoaded", () => {
   const ui = new UI(container);
   // ui.addMethods(drawRects, drawSmiley);
   // ui.getMethodNames();
-});
-
-document.addEventListener("keydown", (ev) => {
-  if (ev.key === "w") {
-    canvas.height += 100;
-  } else if (ev.key === "s") {
-    canvas.height -= 100;
-  }
 });
