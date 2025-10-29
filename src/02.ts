@@ -6,7 +6,7 @@ class UI {
 
   constructor(
     protected $container: HTMLDivElement,
-    protected context: CanvasRenderingContext2D,
+    protected ctx: CanvasRenderingContext2D,
   ) {
     this.$methods = {};
   }
@@ -35,6 +35,21 @@ class UI {
   invokeMethod(methodName:string) {
     this.$methods[methodName]();
   }
+
+  getDrawMethods() {
+    const allMethods = Object.getOwnPropertyNames(this.constructor.prototype);
+    return allMethods.filter((name: string) => name.startsWith("draw"));
+  }
+
+  drawTriangle() {
+    // draw triangle
+    this.ctx.beginPath();
+    this.ctx.moveTo(75, 350);
+    this.ctx.lineTo(100, 375);
+    this.ctx.lineTo(100, 325);
+    this.ctx.fill();
+  }
+
 }
 
 
@@ -53,14 +68,7 @@ function radians(degrees:number): number {
   return (Math.PI / 180) * degrees;
 }
 
-function drawTriangle() {
-  // draw triangle
-  ctx.beginPath();
-  ctx.moveTo(75, 350);
-  ctx.lineTo(100, 375);
-  ctx.lineTo(100, 325);
-  ctx.fill();
-}
+
 
 function drawSmiley() {
   // draw smiley face
@@ -77,7 +85,7 @@ function drawSmiley() {
   ctx.stroke();
 }
 
-function draw() {
+function drawRects() {
   ctx.fillRect(25, 25, 100, 100);
   ctx.clearRect(45, 45, 60, 60);
   ctx.strokeRect(50, 50, 50, 50);
@@ -115,15 +123,14 @@ document.addEventListener("DOMContentLoaded", () => {
   // draw();
   const container = document.querySelector("div#buttons") as HTMLDivElement;
   const ui = new UI(container, ctx);
-  ui.addMethods(draw, drawTriangle)
+  ui.addMethods(drawRects, drawSmiley);
+  ui.getMethodNames();
 });
 
 document.addEventListener("keydown", (ev) => {
   if (ev.key === "w") {
     canvas.height += 100;
-    draw();
   } else if (ev.key === "s") {
     canvas.height -= 100;
-    draw();
   }
 });
