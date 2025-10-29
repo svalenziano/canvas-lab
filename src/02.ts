@@ -2,23 +2,42 @@ let canvas: HTMLCanvasElement;
 let ctx: CanvasRenderingContext2D;
 
 class UI {
-  
+  protected $methods: {[key: string]: Function};
+
+  constructor(
+    protected $container: HTMLDivElement,
+    protected context: CanvasRenderingContext2D,
+  ) {
+    this.$methods = {};
+  }
+
+  addMethods(...methods: Function[]) {
+    /*
+    - create list item with method.name
+    - add listener that calls the method when clicked
+    - Add list item to container
+    */
+    for (let method of methods) {
+      this.$methods[method.name] = method;
+      
+      const $button = document.createElement("BUTTON");
+
+      $button.textContent = method.name;
+      $button.addEventListener("click", (ev) => {
+        if (ev.currentTarget) {
+          this.invokeMethod((ev.currentTarget as any).textContent as string);
+        }
+      });
+      this.$container.append($button);
+    }
+  }
+
+  invokeMethod(methodName:string) {
+    this.$methods[methodName]();
+  }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  ctx = init();
-  draw();
-})
 
-document.addEventListener("keydown", (ev) => {
-  if (ev.key === "w") {
-    canvas.height += 100;
-    draw();
-  } else if (ev.key === "s") {
-    canvas.height -= 100;
-    draw();
-  }
-})
 
 function init(): CanvasRenderingContext2D {
   canvas = document.querySelector("canvas") as HTMLCanvasElement;
@@ -34,23 +53,16 @@ function radians(degrees:number): number {
   return (Math.PI / 180) * degrees;
 }
 
-
-function draw() {
-  ctx.fillRect(25, 25, 100, 100);
-  ctx.clearRect(45, 45, 60, 60);
-  ctx.strokeRect(50, 50, 50, 50);
-
-  ctx.fillRect(25, 150, 100, 100);
-  ctx.clearRect(65, 145, 60, 60);
-  ctx.strokeRect(75, 150, 50, 50);
-
+function drawTriangle() {
   // draw triangle
   ctx.beginPath();
   ctx.moveTo(75, 350);
   ctx.lineTo(100, 375);
   ctx.lineTo(100, 325);
   ctx.fill();
+}
 
+function drawSmiley() {
   // draw smiley face
   ctx.lineWidth = 4;
   ctx.strokeStyle = "red";
@@ -63,6 +75,20 @@ function draw() {
   ctx.moveTo(95, 65);
   ctx.arc(90, 65, 5, 0, Math.PI * 2, true); // Right eye
   ctx.stroke();
+}
+
+function draw() {
+  ctx.fillRect(25, 25, 100, 100);
+  ctx.clearRect(45, 45, 60, 60);
+  ctx.strokeRect(50, 50, 50, 50);
+
+  ctx.fillRect(25, 150, 100, 100);
+  ctx.clearRect(65, 145, 60, 60);
+  ctx.strokeRect(75, 150, 50, 50);
+
+
+
+
 
   // Let's draw some arcs
   type ArcArgs = [number, number, number, number, number];
@@ -80,3 +106,24 @@ function draw() {
     ctx.stroke();
   }
 }
+
+
+// MAIN
+///////////////////////////////////////////////////////////
+document.addEventListener("DOMContentLoaded", () => {
+  ctx = init();
+  // draw();
+  const container = document.querySelector("div#buttons") as HTMLDivElement;
+  const ui = new UI(container, ctx);
+  ui.addMethods(draw, drawTriangle)
+});
+
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "w") {
+    canvas.height += 100;
+    draw();
+  } else if (ev.key === "s") {
+    canvas.height -= 100;
+    draw();
+  }
+});
